@@ -1,0 +1,27 @@
+# Directional sunlight and a uniform upper hemisphere. Synthetic radiance units.
+void glow sky_blue
+0
+0
+4 12 15 19 0
+sky_blue source dome
+0
+0
+4 0 0 1 180
+
+void glow ground_gray
+0
+0
+4 4 3.8 3.7 0
+ground_gray source lower
+0
+0
+4 0 0 -1 180
+
+void light warm_sun
+0
+0
+3 1120000 985000 755000
+warm_sun source sun
+0
+0
+4 -1 -.36 .61 .533

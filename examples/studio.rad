@@ -1,0 +1,105 @@
+# Reading studio, metres. Interior dimensions 5 by 4 by 3.
+# The west wall has a glazed opening. Indirect light comes from the sky.
+void plastic plaster
+0
+0
+5 .76 .77 .74 0 0
+
+void plastic floor_finish
+0
+0
+5 .26 .235 .20 0 0
+
+void plastic maple
+0
+0
+5 .64 .39 .215 0 0
+
+void plastic charcoal
+0
+0
+5 .063 .072 .087 0 0
+
+void plastic chalk
+0
+0
+5 .85 .80 .67 0 0
+
+void plastic petrol
+0
+0
+5 .075 .29 .34 0 0
+
+void plastic ochre
+0
+0
+5 .72 .26 .087 0 0
+
+void glass window
+0
+0
+3 .88 .90 .90
+
+!genbox floor_finish floor 5 4 .12 | xform -t 0 0 -.12
+!genbox plaster roof 5 4 .12 | xform -t 0 0 3
+!genbox plaster north 5 .12 3 | xform -t 0 4 0
+!genbox plaster south 5 .12 3 | xform -t 0 -.12 0
+!genbox plaster east .12 4 3 | xform -t 5 0 0
+!genbox plaster sill .16 4 .65 | xform -t -.12 0 0
+!genbox plaster head .12 4 .37 | xform -t -.12 0 2.63
+!genbox plaster jamb_a .12 .58 1.98 | xform -t -.12 0 .65
+!genbox plaster jamb_b .12 .58 1.98 | xform -t -.12 3.42 .65
+
+window polygon pane
+0
+0
+12 -.06 .58 .65  -.06 .58 2.63  -.06 3.42 2.63  -.06 3.42 .65
+
+!genbox charcoal mullion_a .047 .046 1.98 | xform -t -.052 1.504 .65
+!genbox charcoal mullion_b .047 .046 1.98 | xform -t -.052 2.45 .65
+!genbox charcoal rail .047 2.84 .046 | xform -t -.052 .58 2.08
+
+# Oak writing desk and four steel legs
+!genbox maple top 2.15 .88 .062 | xform -t .92 2.33 .74
+!genbox charcoal leg_a .06 .06 .74 | xform -t 1 2.39 0
+!genbox charcoal leg_b .06 .06 .74 | xform -t 2.93 2.39 0
+!genbox charcoal leg_c .06 .06 .74 | xform -t 1 3.08 0
+!genbox charcoal leg_d .06 .06 .74 | xform -t 2.93 3.08 0
+!genbox petrol seat .50 .46 .08 | xform -t 1.79 1.81 .415
+!genbox petrol back .50 .055 .46 | xform -t 1.79 1.81 .495
+!genbox charcoal foot_a .036 .036 .415 | xform -t 1.82 1.84 0
+!genbox charcoal foot_b .036 .036 .415 | xform -t 2.22 1.84 0
+!genbox charcoal foot_c .036 .036 .415 | xform -t 1.82 2.20 0
+!genbox charcoal foot_d .036 .036 .415 | xform -t 2.22 2.20 0
+
+# Books, paper and a glazed pottery vessel
+!genbox ochre book1 .35 .24 .041 | xform -rz 8 -t 2.52 2.76 .802
+!genbox chalk book2 .31 .23 .048 | xform -rz -8 -t 2.49 2.82 .843
+!genbox petrol book3 .28 .20 .026 | xform -t 2.53 2.82 .891
+!genbox chalk paper .34 .255 .008 | xform -rz -6 -t 1.85 2.47 .802
+ochre sphere vase
+0
+0
+4 1.24 2.95 .942 .153
+ochre cylinder neck
+0
+0
+7 1.24 2.95 1.04  1.24 2.95 1.16 .068
+ochre ring lip
+0
+0
+8 1.24 2.95 1.16 0 0 1 .055 .068
+
+# A pair of relief panels
+!genbox maple frame_a .94 .05 1.11 | xform -t 1.02 3.948 1.36
+!genbox maple frame_b .94 .05 1.11 | xform -t 2.13 3.948 1.36
+!genbox chalk mount_a .88 .015 1.05 | xform -t 1.05 3.932 1.39
+!genbox chalk mount_b .88 .015 1.05 | xform -t 2.16 3.932 1.39
+petrol ring disk_a
+0
+0
+8 1.49 3.929 1.915 0 -1 0 0 .344
+ochre ring disk_b
+0
+0
+8 2.60 3.929 1.915 0 -1 0 .194 .344

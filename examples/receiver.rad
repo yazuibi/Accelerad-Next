@@ -1,0 +1,9 @@
+#@rfluxmtx h=u
+void glow receiver_mat
+0
+0
+4 1 1 1 0
+receiver_mat polygon ceiling_target
+0
+0
+12 0 0 3  0 1 3  1 1 3  1 0 3

@@ -1,0 +1,5 @@
+# Minimal fixture for import and view checks
+scene= office.rad sky.rad
+view= Workstation -vtv -vp 1.75 3.7 1.35 -vd 0 -1 -.23 -vu 0 0 1 -vh 68 -vv 50
+view= Fisheye -vta -vp 1.75 2.45 1.2 -vd 0 -1 0 -vu 0 0 1 -vh 180 -vv 180
+RESOLUTION= 960 720

@@ -1,0 +1,5 @@
+# A synthetic daylight example. Open in AcceleradRT and press F5.
+scene= studio.rad daylight.rad
+view= Studio -vtv -vp 3.77 .32 1.50 -vd -1.88 2.43 -.29 -vu 0 0 1 -vh 78 -vv 49
+view= Window -vta -vp 2.9 1.62 1.35 -vd -1 .44 0 -vu 0 0 1 -vh 180 -vv 180
+RESOLUTION= 960 540

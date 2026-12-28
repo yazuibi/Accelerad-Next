@@ -1,0 +1,25 @@
+# Planar relay fixture. Two finite mirrors facing each other.
+void mirror silver
+0
+0
+3 .92 .91 .9
+
+silver polygon east
+0
+0
+12 3.6 1 .4  3.6 1 2.7  3.6 3 2.7  3.6 3 .4
+
+silver polygon west
+0
+0
+12 0 1 .4  0 3 .4  0 3 2.7  0 1 2.7
+
+void light sunlight
+0
+0
+3 8e5 8e5 8e5
+
+sunlight source sun
+0
+0
+4 .6 -.6 .53 .533

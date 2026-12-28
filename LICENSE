@@ -1,3 +1,13 @@
+Scope of the MIT grant
+
+The following MIT License applies to original contributions to Accelerad Next
+where no other terms are stated. It does not replace the terms of the
+upstream components or their adaptations. See License.txt for the Radiance
+Software License, notices/ for component licenses, and the original headers
+in the source files. See docs/PROVENANCE.md for the source inventory.
+
+Hilbert Curve implementation copyright 1998, Rice University
+
 MIT License
 
 Copyright (c) 2026 yazuibi
