@@ -19,7 +19,7 @@ def check(a):
     output=BASE/'out'
     output.mkdir(exist_ok=True)
     record=dict(archive=a.source.name,sha256=digest(a.source),host_only=a.host_only)
-    with tempfile.TemporaryDirectory(prefix='源码 构建-',dir=output) as folder:
+    with tempfile.TemporaryDirectory(prefix='source build-',dir=output) as folder:
         source=unpack(a.source,Path(folder),'AcceleradNext-src')
         tag=version(source)
         record['version']=tag

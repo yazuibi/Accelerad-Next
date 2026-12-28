@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(AcceleradNext VERSION 0.4.0 LANGUAGES C CXX)
+project(AcceleradNext VERSION 0.4.1 LANGUAGES C CXX)
 if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
   message(FATAL_ERROR "Use the 64-bit MSVC toolchain on Windows")
 endif()

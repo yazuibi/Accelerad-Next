@@ -2,7 +2,7 @@
 // Included inside the implementation namespace in runtime.cpp.
 struct Companion {
     CUmodule module=nullptr;
-    CUfunction assign=nullptr,means=nullptr,project=nullptr,neighbours=nullptr,apportion=nullptr,reduce=nullptr;
+    CUfunction assign_fixed=nullptr,means_fixed=nullptr,project=nullptr,neighbours=nullptr,apportion=nullptr,reduce=nullptr;
     ptr constants=0;
     void open(){
         auto& cu=api();
@@ -11,7 +11,7 @@ struct Companion {
         cu.check(cu.ModuleGetGlobal(&constants,&bytes,module,"params"));
         if(bytes!=sizeof(NxParams))throw runtime_error("Mismatched CUDA ambient module");
 #define FUNCTION(name) cu.check(cu.ModuleGetFunction(&name,module,"nx_" #name))
-        FUNCTION(assign); FUNCTION(means); FUNCTION(project);
+        FUNCTION(assign_fixed); FUNCTION(means_fixed); FUNCTION(project);
         FUNCTION(neighbours); FUNCTION(apportion); FUNCTION(reduce);
 #undef FUNCTION
     }

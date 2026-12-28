@@ -196,7 +196,7 @@ def main():
     p.add_argument('--output',type=Path,default=BASE/'out/structure.json')
     a=p.parse_args()
     (BASE/'out').mkdir(exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="独立 检查 ",dir=BASE/'out') as tmp:
+    with tempfile.TemporaryDirectory(prefix="portable test-",dir=BASE/'out') as tmp:
         temp=Path(tmp).resolve()
         if a.root.suffix.lower()=='.zip':
             from archive_io import unpack

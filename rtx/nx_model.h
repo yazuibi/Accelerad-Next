@@ -32,6 +32,10 @@ typedef float2 NxPair;
 typedef struct {float x,y;} NxPair;
 #endif
 typedef struct { NxVec pos,dir; } NxSeed;
+// At most 2^20 samples. Scaled positions are bounded by 2^40 and scaled
+// normals by 2^41, so a single cluster fits a signed 64-bit sum.
+typedef struct { NxU64 pos[3],dir[3]; } NxSeedSum;
+#define NX_SUM_SCALE 1099511627776.0
 typedef struct { NxVec p,v; float d; } NxSample;
 typedef struct {
     NxVec pos,val;
@@ -220,7 +224,7 @@ enum NxCallable {
 };
 #define NX_MAX_TRACE 31
 #define NX_DEFAULT_TRACE 12
-#define NX_VERSION "0.4.0-preview"
+#define NX_VERSION "0.4.1-preview"
 
 /* All copies are consumed by CUDA / OptiX and produced in C or C++.
  * Fail compilation on either side before a stale layout can reach the GPU. */
@@ -231,7 +235,7 @@ enum NxCallable {
 #endif
 NX_LAYOUT(NxVec,12); NX_LAYOUT(NxIndex,12); NX_LAYOUT(NxUV,8);
 NX_LAYOUT(NxArea,20); NX_LAYOUT(NxVolume,32); NX_LAYOUT(NxDistribution,44);
-NX_LAYOUT(NxBSDF,248); NX_LAYOUT(NxSample,28); NX_LAYOUT(NxSeed,24);
+NX_LAYOUT(NxBSDF,248); NX_LAYOUT(NxSample,28); NX_LAYOUT(NxSeed,24); NX_LAYOUT(NxSeedSum,48);
 NX_LAYOUT(NxNode,36); NX_LAYOUT(NxRecord,72); NX_LAYOUT(NxAmbient,88);
 NX_LAYOUT(DistantLight,52); NX_LAYOUT(MaterialData,120); NX_LAYOUT(NxPattern,188);
 NX_LAYOUT(NxInstruction,16); NX_LAYOUT(NxTexture,88); NX_LAYOUT(NxBin,48);

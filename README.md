@@ -1,6 +1,6 @@
 # Accelerad Next
 
-**0.4.0-preview · Unofficial research preview · Windows x64 · NVIDIA OptiX 9.1**
+**0.4.1-preview · Unofficial research preview · Windows x64 · NVIDIA OptiX 9.1**
 
 [中文说明](README_zh.md) · [Build and test](#build-on-windows) · [Scope and limitations](#scope-and-limitations) · [Upstream credits](docs/PROVENANCE.md)
 
@@ -9,6 +9,10 @@ Accelerad Next adapts selected [Accelerad](https://github.com/nljones/Accelerad)
 ![The synthetic reading studio, rendered by Accelerad Next with a west-facing window, direct sunlight and three ambient bounces](docs/studio.png)
 
 The included `examples/studio.rif` opens this scene. `Render-Example.cmd` renders the scene and creates a display preview. The full linear RGBE output is stored separately.
+
+## Changes in 0.4.1
+
+Fixed-seed ambient clustering now uses bounded 64-bit integer sums to remove dependence on the order in which GPU threads add floating-point values. The render suite compares decoded studio pixels across two processes. The test directories use ASCII names for Windows installations with different code pages. Use the executable and PTX modules from the same build.
 
 ## What has been tested
 

@@ -13,13 +13,23 @@ RT_METHOD float error_metric(const NxSeed& a,const NxSeed& b,float alpha){
     // Accelerad's position + normal weighting (cuda_kmeans.cu, ic_error).
     return alpha*length(a.pos-b.pos)+sqrtf(fmaxf(0.f,2.f-2.f*dot(a.dir,b.dir)));
 }
-RT_METHOD void add3(NxVec& dst,NxVec a){
-    atomicAdd(&dst.x,a.x);atomicAdd(&dst.y,a.y);atomicAdd(&dst.z,a.z);
+// Floating point atomic additions depend on scheduling. Quantize each
+// component with a power-of-two scale. CUDA unsigned addition wraps
+// modulo 2^64, including for encoded negative terms.
+RT_METHOD void add3(NxU64 *dst,NxVec v,double factor){
+    atomicAdd(dst,  NxU64(__double2ll_rn(double(v.x)*factor)));
+    atomicAdd(dst+1,NxU64(__double2ll_rn(double(v.y)*factor)));
+    atomicAdd(dst+2,NxU64(__double2ll_rn(double(v.z)*factor)));
+}
+RT_METHOD NxVec mean3(const NxU64 *sum,double divisor){
+    return make_float3(float(double(static_cast<long long>(sum[0]))/divisor),
+                       float(double(static_cast<long long>(sum[1]))/divisor),
+                       float(double(static_cast<long long>(sum[2]))/divisor));
 }
 // Each block loads one tile of centers for all of its input samples.
-extern "C" __global__ void nx_assign(const NxSeed* points,const NxSeed* centers,
+extern "C" __global__ void nx_assign_fixed(const NxSeed* points,const NxSeed* centers,
             unsigned n,unsigned k,float alpha,unsigned* membership,
-            NxSeed* sums,unsigned* sizes,unsigned* changes){
+            NxSeedSum* sums,unsigned* sizes,unsigned* changes,double posScale){
     __shared__ NxSeed group[128];
     unsigned t=threadIdx.x,i=index1d(),which=0;
     NxSeed p=i<n?points[i]:NxSeed{};
@@ -35,14 +45,14 @@ extern "C" __global__ void nx_assign(const NxSeed* points,const NxSeed* centers,
     }
     if(i>=n)return;
     if(membership[i]!=which){membership[i]=which;atomicAdd(changes,1u);}
-    add3(sums[which].pos,p.pos);add3(sums[which].dir,p.dir);
+    add3(sums[which].pos,p.pos,posScale);add3(sums[which].dir,p.dir,NX_SUM_SCALE);
     atomicAdd(sizes+which,1u);
 }
-extern "C" __global__ void nx_means(NxSeed* centers,const NxSeed* sums,const unsigned* sizes,unsigned k){
+extern "C" __global__ void nx_means_fixed(NxSeed* centers,const NxSeedSum* sums,const unsigned* sizes,unsigned k,double posScale){
     unsigned j=index1d();
     if(j>=k||!sizes[j])return;
-    centers[j].pos=sums[j].pos/float(sizes[j]);
-    float3 normal=normalize(sums[j].dir);
+    centers[j].pos=mean3(sums[j].pos,posScale*sizes[j]);
+    float3 normal=normalize(mean3(sums[j].dir,NX_SUM_SCALE));
     if(dot(normal,normal)>.5f)centers[j].dir=normal;
 }
 // Project each cluster center back to a member on an actual surface.

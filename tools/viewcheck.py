@@ -10,7 +10,7 @@ def main():
     (BASE/'out').mkdir(exist_ok=True)
     env=clean_env()
     result={}
-    with tempfile.TemporaryDirectory(dir=BASE/'out',prefix='界面 检查-') as folder:
+    with tempfile.TemporaryDirectory(dir=BASE/'out',prefix='viewer test-') as folder:
         work=Path(folder)
         root=work/'AcceleradNext'
         if a.root.suffix.lower()=='.zip':

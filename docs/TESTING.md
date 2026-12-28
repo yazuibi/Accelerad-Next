@@ -10,7 +10,7 @@ Run from the checkout root with a complete install at `release/AcceleradNext`. A
 | `python tools/viewcheck.py` | Starts the viewer in hidden check mode and tests its worker handshake. Does not exercise interactive input or render an image. |
 | `python tools/rebuild_check.py --render` | Unpacks the locally packaged source in a clean folder and builds, packages and tests it. Run both package commands in the README first. |
 
-To test a local portable ZIP produced by `tools/package.py`, add `--root release/AcceleradNext-0.4.0-preview-win64.zip` to `check.py`, `render_check.py` or `viewcheck.py`. Archive checks use the included digest list. Only run trusted packages.
+To test a local portable ZIP produced by `tools/package.py`, add `--root release/AcceleradNext-0.4.1-preview-win64.zip` to `check.py`, `render_check.py` or `viewcheck.py`. Archive checks use the included digest list. Only run trusted packages.
 
 ## Interpreting the render suite
 
@@ -18,7 +18,11 @@ The fixture has a uniform upper hemisphere with unit radiance in each channel an
 
 The contribution test evaluates the same rays against a sky modifier. The pass-through matrix has 145 directional bins per ray and must sum to the expected channel values. The separate surface test samples two parallel unit squares at 2.2 m separation. Its broad tolerance detects missing or inverted transport and allows sampling variation.
 
-The HDR tests check header, pixel count, finite nonnegative decoded values, selected sky and floor pixels and a cached rendering of the studio. The depth test intentionally requests too few nested traces. The check fails if the renderer reports success or silently accepts a truncated ray.
+The HDR tests check header, pixel count, finite nonnegative decoded values, selected sky and floor pixels and two cached studio renders from separate processes. With the same seed and device, both studio images should decode to the same RGB values. Timestamps in the file headers can differ. The same scene is also translated across the origin to exercise negative coordinates. A whole-frame channel-sum ratio between 0.9 and 1.1 is a coarse smoke test for that translation. This test does not imply identical results across devices, drivers or builds. The depth test intentionally requests too few nested traces. The check fails if the renderer reports success or silently accepts a truncated ray.
+
+## Ambient clustering
+
+Version 0.4.1 uses a power-of-two position scale from the largest absolute seed coordinate. Each coordinate is rounded to an integer with magnitude at most 2^40. The sample count is at most 2^20, and the normal bound is below 2 per component. The largest possible component sum is below 2^61 in magnitude. The GPU uses 64-bit unsigned atomic addition and interprets the final value as a signed sum. Dividing by the scale and count recovers the centroid. The saved seed for each cluster is an actual sample, with ties broken by index. This fixes one source of run-to-run changes in the cache. Scene coordinates must still fit the precision of the single-precision geometry representation.
 
 ## Troubleshooting
 

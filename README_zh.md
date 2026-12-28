@@ -1,6 +1,6 @@
 # Accelerad Next 中文说明
 
-**0.4.0-preview · 非官方研究预览版 · Windows x64 · NVIDIA OptiX 9.1**
+**0.4.1-preview · 非官方研究预览版 · Windows x64 · NVIDIA OptiX 9.1**
 
 [English](README.md) · [测试说明](docs/TESTING.md) · [上游源码与许可](docs/PROVENANCE.md)
 
@@ -9,6 +9,10 @@ Accelerad Next 基于 [Accelerad](https://github.com/nljones/Accelerad) 0.8 alph
 ![通用书房场景的实际 GPU 渲染预览](docs/studio.png)
 
 图中为自带书房示例。窗外有天空光和直射阳光，桌椅、墙面、玻璃和弧形物体用于检查遮挡、反射及阴影。预览图经过显示曝光调整，定量计算应读取线性 HDR。
+
+## 0.4.1 更新
+
+环境光聚类改用有界的 64 位整数累加，降低 GPU 线程执行顺序对固定种子结果的影响。渲染检查增加两个独立进程的书房图像逐像素对比。测试临时目录统一采用英文名称，以兼容不同 Windows 代码页。升级时请同时更新程序和两个 PTX 文件。
 
 ## 使用前先了解
 

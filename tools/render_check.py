@@ -134,6 +134,25 @@ def run(root, work, device, timeout):
     raw = render("studio", "rpict", [*view, studio], 128*72, cached=True)
     image = hdr("studio", raw, 128, 72)
     require(len(set(image)) > 100, "Insufficient dynamic range in studio")
+    # Metadata in the HDR header contains a timestamp. Compare decoded
+    # linear RGB values across distinct processes with the same seed.
+    repeat = render("studio_repeat", "rpict", [*view, studio], 128*72, cached=True)
+    require(hdr("repeat", repeat, 128, 72) == image, "Fixed-seed studio pixels changed between runs")
+    # Ensure the fixed-point accumulator sees signed coordinates on both
+    # sides of the origin.
+    shifted = command("xform", ["-t", "-2", "-2", "-1", "studio.rad"]).stdout
+    (work / "offset.rad").write_bytes(shifted)
+    alt_scene = freeze("offset", "offset.rad", "daylight.rad")
+    alt_view = list(view)
+    j = alt_view.index("-vp") + 1
+    alt_view[j:j+3] = ["1.77", "-1.68", ".50"]
+    alt = render("studio_signed", "rpict", [*alt_view, alt_scene], 128*72, cached=True)
+    shifted_image = hdr("offset", alt, 128, 72)
+    # Translating the origin can change visibility at edges and sample positions.
+    # Compare whole-frame means to detect gross signed-coordinate errors.
+    ratio = sum(map(sum, shifted_image)) / sum(map(sum, image))
+    require(0.9 < ratio < 1.1, f"Unexpected translated luminance ratio {ratio}")
+    checks["studio_signed"]["mean_rgb_ratio"] = ratio
     # A direct ray plus one bounce cannot fit into one nested trace.
     failure = command("accelerad_rtrace", [*gpu, "--trace-depth", "1", *opts, scene],
                       RAYS, failure=True)

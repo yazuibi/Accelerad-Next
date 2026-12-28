@@ -8,6 +8,7 @@ import tempfile
 import glob
 import shutil
 import sys
+import re
 
 BASE = Path(__file__).resolve().parents[1]
 SRC = BASE / "rtx"
@@ -23,8 +24,14 @@ def locate(key, choices, sentinel):
 
 def dirs():
     cuda = Path(os.environ.get("CUDA_PATH", "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.9"))
+    installed = sorted(glob.glob("C:/ProgramData/NVIDIA Corporation/OptiX SDK 9*/include"),
+                       reverse=True)
     sdk = locate("OPTIX_INCLUDE", [LOCAL / "optix-dev-main/include",
-                 *glob.glob("C:/ProgramData/NVIDIA Corporation/OptiX SDK 9*/include")], "optix.h")
+                 *(x for x in installed if "9.1" in x), *installed], "optix.h")
+    version = re.search(r"^\s*#\s*define\s+OPTIX_VERSION\s+(\d+)",
+                        (sdk / "optix.h").read_text("utf-8"), re.MULTILINE)
+    if not version or version[1] != '90100':
+        raise ValueError("This preview requires OptiX 9.1 headers. Set OPTIX_INCLUDE to the 9.1 include directory.")
     hdr = locate("CUDA_INCLUDE", [LOCAL / "cuda_headers/nvidia/cuda_runtime/include", cuda / 'include'], "cuda.h")
     return sdk,hdr,cuda
 
@@ -108,7 +115,7 @@ def toolchain():
 
 def host(args):
     """Build directly with cl and link. Read the CMake component lists once."""
-    import concurrent.futures, re, hashlib, json
+    import concurrent.futures, hashlib
     sdk,hdr,_ = dirs()
     env,_=toolchain()
     search=next(v for k,v in env.items() if k.upper()=='PATH')
@@ -156,7 +163,7 @@ def host(args):
     # Conservative invalidation when a header or a build option changes.
     def stamp(files):
         return max((p.stat().st_mtime_ns for p in files),default=0)
-    general=stamp([*Path('src/common').glob('*.h'),*Path('src/rt').glob('*.h')])
+    general=stamp([*Path('src').rglob('*.h'),sdk/'optix.h',hdr/'cuda.h'])
     gpu=stamp([*SRC.rglob('*.h'),*SRC.rglob('*.hpp')])
     def stale(dst,sources):
         return not dst.exists() or stamp(sources)>stamp([dst])
@@ -166,7 +173,7 @@ def host(args):
         ts=stamp([dst]) if dst.is_file() else 0
         sig=dst.with_suffix('.key')
         key=hashlib.sha256(repr(cmd).encode()).hexdigest()
-        if max(general,gpu if file.parts[0]=='rtx' or file.name in {'rtrace.c','rtmain.c','rpict.c','rpmain.c','rcontrib.c','rcmain.c','rfluxmtx.c','text.c','sceneio.c','readoct.c','readmesh.c'} else 0,stamp([file]))>ts or not sig.exists() or sig.read_text()!=key:
+        if max(general, gpu, stamp([file])) > ts or not sig.exists() or sig.read_text() != key:
             execute(cmd)
             sig.write_text(key)
     def parallel(func,entries):

@@ -43,6 +43,7 @@ def main():
     p.add_argument('--prepare',action='store_true')
     p.add_argument('names',nargs='*')
     a=p.parse_args()
+    (BASE/'out').mkdir(exist_ok=True)
     folder=a.renders.resolve()
     paths=sorted(folder.glob('*.rif'))
     if not paths:p.error("No reference scene definitions")

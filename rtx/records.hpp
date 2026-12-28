@@ -59,15 +59,29 @@ struct Clusterer {
         std::vector<NxSeed> c(k);
         for(unsigned j=0;j<k;++j)c[j]=points[size_t(j)*n/k];
         if(!o.iterations)return c;
+        // Power-of-two scaling retains precision in small scenes and
+        // bounds all terms. Direction components come from unit normals.
+        if(n>(1u<<20))throw runtime_error("Ambient sample count exceeds the summation bound");
+        double bound=0;
+        for(const auto& point:points){
+            auto p=point.pos,d=point.dir;
+            if(!std::isfinite(p.x)||!std::isfinite(p.y)||!std::isfinite(p.z)||
+               !(d.x*d.x+d.y*d.y+d.z*d.z<4.f))
+                throw runtime_error("Invalid ambient sample");
+            bound=std::max({bound,std::abs(double(p.x)),std::abs(double(p.y)),std::abs(double(p.z))});
+        }
+        int exponent=0;
+        std::frexp(bound,&exponent);
+        double posScale=std::ldexp(NX_SUM_SCALE,-exponent);
         Memory pts,means,sizes,member,changes,sums,nearest;
         pts.set(sizeof(NxSeed)*n,points.data());means.set(sizeof(NxSeed)*k,c.data());
         member.set(sizeof(unsigned)*n);
         api().check(api().MemsetD8(member.data,0xff,member.cap));
         float alpha=o.position_weight/(o.ambacc*o.maxarad);
         for(int it=0;it<o.iterations;it++){
-            changes.zero(sizeof(unsigned));sizes.zero(sizeof(unsigned)*k);sums.zero(sizeof(NxSeed)*k);
-            cuda.call(cuda.assign,n,pts.data,means.data,n,k,alpha,member.data,sums.data,sizes.data,changes.data);
-            cuda.call(cuda.means,k,means.data,sums.data,sizes.data,k);
+            changes.zero(sizeof(unsigned));sizes.zero(sizeof(unsigned)*k);sums.zero(sizeof(NxSeedSum)*k);
+            cuda.call(cuda.assign_fixed,n,pts.data,means.data,n,k,alpha,member.data,sums.data,sizes.data,changes.data,posScale);
+            cuda.call(cuda.means_fixed,k,means.data,sums.data,sizes.data,k,posScale);
             unsigned count=0;changes.read(&count,sizeof(count));
             if(float(count)<=n*o.threshold)break;
         }
